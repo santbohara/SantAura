@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The login screen on a computer with several users and session types, and without Qt's on-screen keyboard. usage: login_many.sh [display scale]
-source "$(dirname "$0")/lib.sh"; P=$(readlink -f "$(dirname "$0")/.."); theme=$HOME/theme; cp -r "$P/build/login/santaura-dark" "$theme"; sed -i "s/^locale=.*/locale=en_US/" "$theme/theme.conf"; from=$(date "+%F %T")
+source "$(dirname "$0")/lib.sh"; P=$(readlink -f "$(dirname "$0")/.."); theme=$HOME/theme; cp -r "$P/build/login/santaura-dark" "$theme"; sed -i "s/^locale=.*/locale=en_US/" "$theme/theme.conf"; from=$(date +%s)
 point() { python3 "$P/tests/pointer.py" "$@"; }; last() { tail -1 "$HOME/service.log"; }
 { grep -vE '^[^:]*:[^:]*:[1-5][0-9]{3}:' /etc/passwd; echo 'alex:x:1000:1000:Alex Morgan:/nohome/alex:/bin/bash'; echo 'sam:x:1001:1001:Sam:/nohome/sam:/bin/bash'; echo 'long:x:1002:1002:A Very Long Name That Does Not Fit In The Space:/nohome/long:/bin/bash'; } >"$HOME/passwd"
 mkdir -p "$HOME/sessions" "$HOME/empty"; for n in alpha beta; do printf '[Desktop Entry]\nName=Session %s\nExec=/usr/bin/true\nType=Application\n' "$n" >"$HOME/sessions/$n.desktop"; done
@@ -17,5 +17,5 @@ if [[ -z ${1:-} ]]; then
 fi
 point type no; point key enter; sleep .9; session=$(last | awk '{print $4}'); check "a session is sent ($session)" grep -qE '^(alpha|beta)\.desktop$' <<<"$session"; [[ -n ${1:-} ]] || equal "the chosen session is sent" "$session" beta.desktop
 point type Secret-1; point key enter; wait $greeter; equal "logs in and closes normally" "$? $(last | awk '{print $3}')" "0 right"
-equal "messages about our files" "$(journalctl --since "$from" -o cat --no-pager 2>/dev/null | grep -F "$theme/" | grep -vE "^(Reading|Loading|Loaded)|VirtualKeyboard" | sort | uniq -c)" ""
+equal "messages about our files" "$(log_since "$from" | grep -F "$theme/" | grep -vE "^(Reading|Loading|Loaded)|VirtualKeyboard" | sort | uniq -c)" ""
 kill $service; echo "failures: $fails"

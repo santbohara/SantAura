@@ -8,6 +8,9 @@ Item {
     property string name
     property url picture
 
+    // Without a graphics card the picture cannot be cut to a circle, so the letter stays.
+    readonly property bool usable: photo.status === Image.Ready && GraphicsInfo.api !== GraphicsInfo.Software
+
     Accessible.ignored: true
 
     Rectangle {
@@ -16,7 +19,7 @@ Item {
         border.width: 1
         color: "@color.control@"
         radius: width / 2
-        visible: photo.status !== Image.Ready
+        visible: !avatar.usable
 
         Text {
             anchors.centerIn: parent
@@ -56,6 +59,6 @@ Item {
         maskSpreadAtMin: 1
         maskThresholdMin: 0.5
         source: photo
-        visible: photo.status === Image.Ready
+        visible: avatar.usable
     }
 }

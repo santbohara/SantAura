@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The login screen with a stand-in for SDDM's login service: wrong password, right password, power buttons.
 # usage: login.sh [plain]   -> plain: without the settings the "silent" theme left on this computer
-source "$(dirname "$0")/lib.sh"; P=$(readlink -f "$(dirname "$0")/.."); theme=$HOME/theme; cp -r "$P/build/login/santaura-dark" "$theme"; sed -i "s/^locale=.*/locale=en_US/" "$theme/theme.conf"; from=$(date "+%F %T")
+source "$(dirname "$0")/lib.sh"; P=$(readlink -f "$(dirname "$0")/.."); theme=$HOME/theme; cp -r "$P/build/login/santaura-dark" "$theme"; sed -i "s/^locale=.*/locale=en_US/" "$theme/theme.conf"; from=$(date +%s)
 point() { python3 "$P/tests/pointer.py" "$@"; }
 python3 "$P/tests/login_service.py" "$HOME/sock" Secret-1 "$HOME/service.log" & service=$!; sleep .3
 # The same surroundings as on this computer, left there by the "silent" theme.
@@ -23,5 +23,10 @@ point 700 300 click; point type x; point key escape; shot cleared .3
 for b in "1708 1116 suspend" "1776 1116 reboot" "1853 1116 poweroff"; do set -- $b; point $1 $2 click; sleep .2; equal "$3 button" "$(tail -1 "$HOME/service.log")" "$3"; done
 point type Secret-1; point key enter; shot leaving .9; equal "the right password goes through without clicking the field again" "$(tail -1 "$HOME/service.log")" "login $USER right plasma.desktop"
 wait $greeter; equal "it closes normally after that" $? 0
-equal "messages about our files" "$(journalctl --since "$from" -o cat --no-pager 2>/dev/null | grep -F "$theme/" | grep -vE "^(Reading|Loading|Loaded)" | sort | uniq -c)" ""
+equal "messages about our files" "$(log_since "$from" | grep -F "$theme/" | grep -vE "^(Reading|Loading|Loaded)" | sort | uniq -c)" ""
+# On a bright picture of your own the password box lets it through, but stays dark enough for its white text.
+grey() { python3 -W ignore -c 'import sys;from PIL import Image;v=Image.open(sys.argv[1]).convert("L").getpixel((1000,889));print("     password box:",v);sys.exit(not int(sys.argv[2])<=v<=int(sys.argv[3]))' "$SHOTS/$1.png" $2 $3; }
+python3 -c 'import sys;from PIL import Image;Image.new("RGB",(1920,1200),"#f4f5f8").save(sys.argv[1])' "$HOME/white.png"; check "password box on the theme's picture" grey start 25 60
+kill $service; rm "$HOME/sock"; printf '[General]\nbackground=%s\ntype=image\n' "$HOME/white.png" >"$theme/theme.conf.user"; python3 "$P/tests/login_service.py" "$HOME/sock" Secret-1 "$HOME/service.log" & service=$!; sleep .3
+sddm-greeter-qt6 --socket "$HOME/sock" --theme "$theme" >>"$HOME/greeter.log" 2>&1 & greeter=$!; shot bright 2.5; check "and on a white one" grey bright 95 125; kill $greeter
 kill $service; echo "failures: $fails"

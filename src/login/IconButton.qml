@@ -65,10 +65,14 @@ AbstractButton {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
         Accessible.ignored: true
-        color: "@color.textDim@"
+        color: "@color.text@"
         font.pixelSize: button.size * 0.28
+        layer.enabled: button.showLabel && GraphicsInfo.api !== GraphicsInfo.Software
+        renderType: Text.CurveRendering
         text: button.text
         textFormat: Text.PlainText
         visible: button.showLabel
+
+        layer.effect: SoftShadow {}
     }
 }

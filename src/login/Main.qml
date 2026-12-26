@@ -15,6 +15,9 @@ Rectangle {
     property bool typesName: false
 
     readonly property bool asksName: typesName || people.length === 0
+    // A picture of your own may be bright, so it is darkened a little. The theme's is dark enough.
+    readonly property real dim: String(wallpaper.source) === "background.jpg" ? 0 : 0.3
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property var person: people[Math.min(personIndex, people.length - 1)] ?? null
     readonly property var region: Qt.locale(config.locale || "")
     readonly property real zoom: Math.max(0.8, Math.min(2, height / 1200))
@@ -126,6 +129,13 @@ Rectangle {
         }
     }
 
+    Rectangle {
+        anchors.fill: parent
+        color: "#07080C"
+        opacity: root.dim
+        visible: root.dim > 0
+    }
+
     Item {
         id: content
 
@@ -143,7 +153,10 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: parent.height * 0.1
+            layer.enabled: !root.software
             spacing: 2 * root.zoom
+
+            layer.effect: SoftShadow {}
 
             Text {
                 id: clock
@@ -154,6 +167,7 @@ Rectangle {
                 color: "#FFFFFF"
                 font.pixelSize: 88 * root.zoom
                 font.weight: Font.Light
+                renderType: Text.CurveRendering
                 text: root.region.toString(now, root.region.timeFormat(Locale.ShortFormat)).replace(/\s*[AaPp]\.?[Mm]\.?$/, "")
                 textFormat: Text.PlainText
 
@@ -170,6 +184,7 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: "@color.text@"
                 font.pixelSize: 18 * root.zoom
+                renderType: Text.CurveRendering
                 text: root.region.toString(clock.now, root.region.dateFormat(Locale.LongFormat))
                 textFormat: Text.PlainText
             }
@@ -222,9 +237,13 @@ Rectangle {
                     elide: Text.ElideRight
                     font.pixelSize: 21 * root.zoom
                     font.weight: Font.Medium
+                    layer.enabled: !root.software
+                    renderType: Text.CurveRendering
                     text: root.person ? root.person.realName || root.person.name : ""
                     textFormat: Text.PlainText
                     width: Math.min(implicitWidth, parent.width - 72 * root.zoom)
+
+                    layer.effect: SoftShadow {}
                 }
 
                 IconButton {
@@ -249,9 +268,11 @@ Rectangle {
             EntryField {
                 id: nameField
 
+                backdrop: wallpaper
                 placeholderText: qsTr("User name")
                 readOnly: root.busy
                 rightPadding: 46 * root.zoom
+                shade: root.dim
                 visible: root.asksName
                 width: parent.width
                 zoom: root.zoom
@@ -280,12 +301,14 @@ Rectangle {
                 property bool capsOn: false
                 property bool shown: false
 
+                backdrop: wallpaper
                 echoMode: shown ? TextInput.Normal : TextInput.Password
                 inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
                 passwordCharacter: "●"
                 placeholderText: qsTr("Password")
                 readOnly: root.busy
                 rightPadding: 86 * root.zoom
+                shade: root.dim
                 width: parent.width
                 zoom: root.zoom
 
@@ -353,9 +376,13 @@ Rectangle {
                     color: notice.text ? "@color.text@" : "@color.neutral@"
                     font: notice.font
                     horizontalAlignment: Text.AlignHCenter
+                    layer.enabled: !root.software
+                    renderType: Text.CurveRendering
                     text: notice.shownText
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
+
+                    layer.effect: SoftShadow {}
                 }
             }
         }
