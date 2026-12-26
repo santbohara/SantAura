@@ -1,0 +1,25 @@
+[kdeglobals][KDE]
+widgetStyle=Union
+unionStyle=santaura-dark
+
+[kdeglobals][General]
+ColorScheme=SantauraDark
+
+[kdeglobals][Icons]
+Theme=Papirus-Dark
+
+[plasmarc][Theme]
+name=Santaura-Dark
+
+[Wallpaper]
+Image=SantauraDark
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.santaura.frame
+theme=Sant Aura Dark
+
+[ksplashrc][KSplash]
+Theme=org.santaura.dark

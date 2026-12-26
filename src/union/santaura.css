@@ -1,0 +1,82 @@
+/* Lists: soft hover, soft selection, no outlines. */
+itemdelegate, checkdelegate, radiodelegate, switchdelegate, swipedelegate, itemviewitem {
+    &:hovered { border: none; background-color: rgba(255, 255, 255, 0.07); }
+    &:active-focus { border: none; outline: none; }
+    &:pressed, &:highlighted { border: none; background-color: var(--selection-color); color: var(--highlight-text-color); }
+}
+
+/* Files and folders in Dolphin; the frame marks the current one. */
+graphicsview itemviewitem {
+    &:highlighted { border: none; background-color: var(--selection-color); }
+}
+graphicsview focusframe {
+    border: 1.25px solid var(--selection-line-color);
+    &:highlighted { border: 1.25px solid var(--selection-line-color); }
+}
+
+/* Rows in classic lists and trees stay compact so pages do not need a second scrollbar. */
+itemviewitem { height: 28px; inset: 1px; }
+headerviewdelegate {
+    height: 28px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background-color: transparent;
+    color: @color.textDim@;
+}
+
+switch, switchdelegate {
+    & > indicator {
+        width: 40px;
+        height: 22px;
+        border-radius: 11px;
+        border: none;
+        padding: 2px;
+        & > handle { width: 18px; height: 18px; border-radius: 9px; border: none; }
+    }
+}
+slider > handle, rangeslider > handle { border: none; border-radius: 9px; }
+
+textfield, searchfield, spinbox { border-radius: @radius.control@px; }
+checkbox > indicator, checkdelegate > indicator { border-radius: 5px; }
+tabbutton { border-radius: @radius.control@px; border: none; }
+
+menu, popup { border-radius: @radius.menu@px; box-shadow: 0px 8px 32px 0px rgba(0, 0, 0, 0.35); }
+
+/* Menus: a soft grey highlight instead of an outlined blue box. */
+menuitem {
+    height: 30px;
+    padding: 4px 8px;
+    border-radius: @radius.control@px;
+    &:hovered, &.with-submenu:highlighted { border: none; background-color: rgba(255, 255, 255, 0.09); }
+    &:pressed, &.with-submenu:pressed { border: none; background-color: rgba(255, 255, 255, 0.14); color: var(--window-text-color); }
+    &:disabled { border: none; background: none; }
+}
+
+/* Scrollbars: a thin faint handle with no track; brighter under the pointer. */
+scrollbar {
+    padding: 4px;
+    border: none;
+    background: none;
+    &.horizontal { border: none; }
+    &.vertical { border: none; }
+    & > handle {
+        border: none;
+        border-radius: 4px;
+        background-color: rgba(255, 255, 255, 0.10);
+        &:hovered { border: none; background-color: rgba(255, 255, 255, 0.30); }
+        &:pressed { border: none; background-color: rgba(255, 255, 255, 0.42); }
+    }
+    &.noninteractive {
+        padding: 4px;
+        & > handle { border: none; background-color: rgba(255, 255, 255, 0.10); }
+    }
+}
+
+toolbar {
+    border: none;
+    &.header { border: none; }
+    &.footer { border: none; }
+    & > separator { background-color: transparent; }
+}
+applicationheader { &.with-separator { border: none; } }
+splitview { & handle { background-color: transparent; } }

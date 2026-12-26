@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Add "Refresh Desktop" to the desktop's right-click menu and leave out entries that cannot be used right now.
+
+KDE's desktop view has a refresh action but does not list it, and there is no setting for it. So a patched copy of that
+view is kept in the home folder, where Plasma looks first. usage: desktop-menu apply|remove
+Runs at every login: after a Plasma update the copy is made again, or removed if the patch no longer fits.
+"""
+import hashlib, os, pathlib, shutil, sys
+
+NAME = "plasma/plasmoids/org.kde.desktopcontainment"
+SYSTEM = pathlib.Path(os.environ.get("SANTAURA_SYSTEM_DATA", "/usr/share")) / NAME
+COPY = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local/share") / NAME
+MARK = COPY / "santaura-dark.txt"
+VIEW = "contents/ui/FolderViewLayer.qml"
+PATCH = [
+    ("""    function updateContextualActions() {
+        folderView.model.updateActions();
+""", """    PlasmaCore.Action {
+        id: refreshDesktopAction
+        text: i18n("&Refresh Desktop")
+        icon.name: "view-refresh"
+        onTriggered: folderView.model.refresh()
+    }
+
+    function updateContextualActions() {
+        // Sant Aura Dark: a hidden action cannot be enabled, so show these first and then hide what cannot be used.
+        const optional = ["paste", "undo"].map(name => folderView.model.action(name));
+        optional.forEach(action => { action.visible = true; });
+        folderView.model.updateActions();
+        optional.forEach(action => { action.visible = action.enabled; });
+"""),
+    ("""        for (let i = 0, len = sharedActions.length; i < len; i++) {
+            const actionName = sharedActions[i];
+            const modelAction = folderView.model.action(actionName);
+            Plasmoid.contextualActions.push(modelAction)
+""", """        Plasmoid.contextualActions.push(refreshDesktopAction);
+        for (let i = 0, len = sharedActions.length; i < len; i++) {
+            const actionName = sharedActions[i];
+            const modelAction = folderView.model.action(actionName);
+            Plasmoid.contextualActions.push(modelAction)
+"""),
+]
+
+
+def fingerprint():
+    digest = hashlib.sha256(repr(PATCH).encode())
+    for f in sorted(p for p in SYSTEM.rglob("*") if p.is_file()):
+        digest.update(str(f.relative_to(SYSTEM)).encode() + b"\0" + f.read_bytes())
+    return digest.hexdigest()
+
+
+def remove():
+    if MARK.exists():  # never touch a copy that someone else put there
+        shutil.rmtree(COPY)
+
+
+def apply():
+    if COPY.exists() and not MARK.exists():
+        return "left alone: you already have your own copy of the desktop view"
+    wanted = fingerprint()
+    if MARK.exists() and MARK.read_text().split()[-1] == wanted:
+        return "up to date"
+    remove()
+    text = (SYSTEM / VIEW).read_text()
+    if any(text.count(old) != 1 for old, _ in PATCH):
+        return "skipped: this Plasma version has a different desktop menu, so KDE's own is used"
+    for old, new in PATCH:
+        text = text.replace(old, new)
+    fresh = COPY.with_name(COPY.name + ".new")
+    shutil.rmtree(fresh, ignore_errors=True)
+    shutil.copytree(SYSTEM, fresh)
+    (fresh / VIEW).write_text(text)
+    (fresh / MARK.name).write_text(f"Made by Sant Aura Dark from the system files. Safe to delete.\n{wanted}\n")
+    fresh.rename(COPY)
+    return "refresh entry added"
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["apply"]:
+        print(apply())
+    elif sys.argv[1:] == ["remove"]:
+        remove()
+    else:
+        sys.exit(__doc__)

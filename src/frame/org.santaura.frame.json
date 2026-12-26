@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Description": "Rounded, dark window frame with a soft shadow",
+        "EnabledByDefault": false,
+        "Id": "org.santaura.frame",
+        "Name": "Sant Aura Dark"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "defaultTheme": "Sant Aura Dark",
+        "recommendedBorderSize": "None"
+    }
+}

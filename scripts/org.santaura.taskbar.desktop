@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Taskbar Alignment
+Comment=Switch the taskbar apps between left and centre
+Exec=santaura-taskbar toggle
+Icon=preferences-desktop-plasma-theme
+Categories=Settings;DesktopSettings;
+Keywords=taskbar;panel;left;center;centre;align;
+Actions=left;center;
+
+[Desktop Action left]
+Name=Apps on the Left
+Exec=santaura-taskbar left
+
+[Desktop Action center]
+Name=Apps in the Centre
+Exec=santaura-taskbar center

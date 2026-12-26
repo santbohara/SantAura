@@ -1,0 +1,121 @@
+# Sant Aura
+
+A dark, rounded theme for KDE Plasma 6.8 on Fedora.
+
+![Desktop](screenshots/desktop.jpg)
+
+| App launcher | Login screen (optional) |
+|---|---|
+| ![App launcher](screenshots/launcher.jpg) | ![Login screen](src/login/preview.png) |
+
+> [!WARNING]
+> Use this at your own risk. It is a personal project, tested on one computer only.
+> Please read [Risks](#risks) before you install it.
+
+## What you need
+
+- Fedora KDE with **Plasma 6.8** (tested on Fedora 45 with Plasma 6.8.4)
+- These packages:
+
+```bash
+sudo dnf install git python3 cmake gcc-c++ kdecoration-devel kf6-kcoreaddons-devel qt6-qtbase-devel papirus-icon-theme-dark
+```
+
+## Install
+
+```bash
+git clone https://github.com/santbohara/SantAura.git
+cd SantAura
+./install.sh
+```
+
+Then log out and in once.
+
+- Do not use `sudo` for `install.sh`.
+- Keep the `SantAura` folder. You need it to update and to uninstall.
+
+| Option | What it does |
+|---|---|
+| `./install.sh --taskbar=left` | Puts the taskbar apps on the left instead of the centre |
+| `./install.sh --keep-panel` | Leaves your taskbar as it is |
+| `./install.sh --app-style=breeze` | Uses KDE's normal app style, if some apps look wrong |
+
+### Login screen (optional)
+
+Works only with SDDM, and changes the login screen for **everyone** on the computer.
+Run `./install.sh` first, then:
+
+```bash
+sudo ./login-screen install
+```
+
+## Taskbar
+
+| Command | What it does |
+|---|---|
+| `santaura-taskbar left` or `center` | Moves the apps |
+| `santaura-taskbar reset` | Puts the theme's taskbar back, for example after trying another theme |
+
+## Update
+
+Do this too if the rounded window corners disappear after a Plasma update.
+
+```bash
+cd SantAura
+git pull
+./install.sh
+```
+
+## Uninstall
+
+```bash
+cd SantAura
+sudo ./login-screen remove   # only if you installed the login screen
+./uninstall.sh
+```
+
+Then log out and in once.
+
+## Limitations
+
+- Made for Fedora KDE. Other distributions are not supported.
+- Dark only. There is no light version.
+- Some apps, such as Flatpak and Electron apps, may keep their own look.
+- The lock screen keeps KDE's own design.
+- The login screen's buttons are in English only.
+- The login screen has no effect if your computer uses Plasma Login Manager instead of SDDM.
+
+## Risks
+
+- **Your desktop settings change.** Colours, icons, window frame, wallpaper, splash screen,
+  taskbar and GTK app settings are all replaced. The first install saves a copy in
+  `~/.local/share/santaura-dark/backup`. Do not delete it: uninstalling needs it.
+- **Your taskbar is rearranged.** It moves to the bottom and missing parts are added.
+  Use `--keep-panel` to avoid this.
+- **Uninstalling goes back in time.** Your desktop settings return to how they were before the
+  first install, so changes you made to them since then are lost.
+- **The window frame is compiled on your computer** and loaded by KDE's window manager. A fault
+  in it could affect your whole desktop. After a Plasma update that changes KDE's window library,
+  KDE's own frame is used until you run `./install.sh` again.
+- **The login screen is a system change** and needs your administrator password. If it fails, you
+  may not be able to log in the normal way.
+
+Back up your important files first, and do not try this on a computer you cannot afford to repair.
+
+## If something goes wrong
+
+1. Press `Ctrl`+`Alt`+`F3` and log in with your user name and password.
+2. Go to the folder you downloaded, for example `cd ~/SantAura`.
+3. Run `./uninstall.sh`. If the login screen is the problem, run `sudo ./login-screen remove`.
+4. Restart with `systemctl reboot`.
+
+## Disclaimer
+
+This theme is provided as it is, **without any warranty**. You use it at your own risk. The author
+is not responsible for lost data, lost settings, a desktop that does not start, or any other damage.
+
+Sant Aura is not made or endorsed by Fedora or KDE. Their names and logos belong to their owners.
+
+## License
+
+[GPL-3.0-or-later](LICENSE)

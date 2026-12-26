@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Compile the window frame, or reuse the last build when nothing changed. usage: build-frame <target dir>
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+library=$(readlink -f /usr/lib64/libkdecorations3.so.6)
+key=$({ cat src/frame/* build/tokens.h; echo "$library"; } | sha256sum | cut -c1-16)
+built=$PWD/build/frame/$key.so
+if [[ ! -e $built ]]; then
+    if [[ ! -d /usr/include/KDecoration3 || ! -d /usr/include/KF6/KCoreAddons || ! -d /usr/include/qt6/QtGui ]]; then
+        echo "The rounded window frame was not built because these packages are missing:"
+        echo "  sudo dnf install kdecoration-devel kf6-kcoreaddons-devel qt6-qtbase-devel    and then ./install.sh again"
+        exit 3
+    fi
+    work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    if ! { cmake -S src/frame -B "$work" -DSANTAURA_TOKENS_DIR="$PWD/build" && cmake --build "$work" -j4; } >"$work/log" 2>&1; then
+        echo "The rounded window frame could not be built, so KDE's own frame is used:"; tail -n 15 "$work/log"; exit 1
+    fi
+    rm -rf build/frame; mkdir -p build/frame; cp "$work/org.santaura.frame.so" "$built"
+fi
+target=$1/plugins/org.kde.kdecoration3/org.santaura.frame.so
+install -Dm755 "$built" "$target.new"; mv -f "$target.new" "$target"
+echo "$library" >"$1/built-for"

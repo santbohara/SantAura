@@ -1,0 +1,43 @@
+:root {
+    --corner-radius: @radius.control@px;
+    --large-element-size: 36px;
+    --button-default-size: 34px;
+    --button-padding: 10px;
+    --menu-item-width: 180px;
+    --scrollbar-size: 12px;
+    --popup-shadow-size: 32px;
+    --focus-outline-alpha: 0.35;
+
+    /* Lines: windows are divided by tone, not by borders. */
+    --window-border-color: rgba(255, 255, 255, 0.07);
+    --view-border-color: rgba(255, 255, 255, 0.06);
+    --header-border-color: transparent;
+    --header-active-border-color: transparent;
+    --header-inactive-border-color: transparent;
+    --window-active-border-color: transparent;
+    --window-inactive-border-color: transparent;
+    --bar-active-border-color: transparent;
+
+    --button-active-border-color: rgba(255, 255, 255, 0.05);
+    --button-inactive-border-color: rgba(255, 255, 255, 0.05);
+    --button-disabled-border-color: rgba(255, 255, 255, 0.03);
+    --button-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.25);
+    --highlight-hover-color: rgba(255, 255, 255, 0.07);
+
+    /* The selected row or folder: soft, so blue icons stay visible on it. */
+    --selection-color: rgba(120, 165, 250, 0.22);
+    --selection-line-color: rgba(120, 165, 250, 0.50);
+
+    /* Sliders and switches: solid accent track, light knob. */
+    --bar-track-active-background-color: @color.accent@;
+    --bar-handle-active-background-color: #F4F4F6;
+    --bar-handle-active-border-color: transparent;
+    --bar-handle-active-highlight-border-color: transparent;
+    --bar-handle-size: 18px;
+    --switch-indicator-active-background-color: rgba(255, 255, 255, 0.18);
+    --switch-indicator-active-highlight-color: @color.accent@;
+    --switch-indicator-active-highlight-border-color: transparent;
+    --switch-handle-active-background-color: #F4F4F6;
+    --switch-handle-active-border-color: transparent;
+    --switch-handle-active-highlight-border-color: transparent;
+}

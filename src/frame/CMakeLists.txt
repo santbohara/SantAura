@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.22)
+project(santaura-frame LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+set(CMAKE_AUTOMOC ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+find_package(Qt6 REQUIRED COMPONENTS Core Gui)
+find_package(KF6CoreAddons REQUIRED)
+find_package(KDecoration3 REQUIRED)
+
+add_library(org.santaura.frame MODULE frame.cpp button.cpp shadow.cpp)
+set_target_properties(org.santaura.frame PROPERTIES PREFIX "")
+target_include_directories(org.santaura.frame PRIVATE ${SANTAURA_TOKENS_DIR})
+target_compile_options(org.santaura.frame PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Werror)
+target_link_libraries(org.santaura.frame PRIVATE Qt6::Core Qt6::Gui KF6::CoreAddons KDecoration3::KDecoration)

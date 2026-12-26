@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Arrange the taskbar of the Sant Aura theme."""
+import fcntl
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+USAGE = """Usage: santaura-taskbar left | center | toggle    move the apps
+       santaura-taskbar reset [left | center]     put the theme's taskbar back; pinned apps stay
+       santaura-taskbar status                    show where the apps are"""
+DATA = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local/share")
+SCRIPT = DATA / "santaura-dark/panel.js"
+# The first line of the theme's own layout holds the settings.
+LAYOUT = DATA / "plasma/look-and-feel/org.santaura.dark/contents/layouts/org.kde.plasma.desktop-layout.js"
+
+
+def fail(text, code=1):
+    print(f"santaura-taskbar: {text}", file=sys.stderr)
+    sys.exit(code)
+
+
+def ask(step, **values):
+    script = f"var options = {json.dumps({**settings, **values, 'step': step})};\n{SCRIPT.read_text()}"
+    call = subprocess.run(["dbus-send", "--session", "--print-reply", "--type=method_call", "--dest=org.kde.plasmashell", "/PlasmaShell",
+                           "org.kde.PlasmaShell.evaluateScript", f"string:{script}"], capture_output=True, text=True)
+    if call.returncode:
+        fail(f"Plasma did not answer: {call.stderr.strip()}")
+    answer = re.search(r'^ *string "(.*)"\s*\Z', call.stdout, re.M | re.S)
+    answer = answer[1].strip() if answer else ""
+    if answer == "no-task-manager":
+        fail("no panel with a task manager was found")
+    if step != "pins" and answer.split(" ")[0] not in ("left", "center", "wait", "done"):
+        fail(f"Plasma reported: {answer or 'nothing'}")
+    return answer if step == "pins" else answer.split(" ")[0]
+
+
+def until(step, wanted, **values):
+    for _ in range(40):
+        time.sleep(0.1)
+        if ask(step, **values) == wanted:
+            return
+    fail("Plasma did not finish moving the apps")
+
+
+def remember(side):
+    settings["side"] = side
+    try:
+        settings["pins"] = json.loads(ask("pins"))
+    except (SystemExit, ValueError):
+        pass  # Plasma is not running; the earlier pins stay
+    new = LAYOUT.with_suffix(".new")
+    new.write_text(f"var options = {json.dumps(settings)};\n{LAYOUT.read_text().split(chr(10), 1)[1]}")
+    new.replace(LAYOUT)
+
+
+args = sys.argv[1:]
+if args in (["-h"], ["--help"]):
+    print(USAGE)
+    sys.exit()
+extra = {}
+while len(args) > 1 and args[-2] == "--set":  # used by install.sh: --set key=value
+    key, value = args.pop().split("=", 1)
+    extra[key] = int(value) if value.isdigit() else value
+    args.pop()
+args = ["center" if a == "centre" else a for a in args] or ["status"]
+command, side = args[0], args[1] if len(args) == 2 else None
+if len(args) > 2 or command not in ("left", "center", "toggle", "status", "reset", "remember") \
+        or (side and (side not in ("left", "center") or command not in ("reset", "remember"))):
+    print(USAGE, file=sys.stderr)
+    sys.exit(2)
+for file in (SCRIPT, LAYOUT):
+    if not file.is_file():
+        fail(f"{file} is missing; run install.sh again")
+settings = {**json.loads(LAYOUT.read_text().split("\n", 1)[0].removeprefix("var options = ").removesuffix(";")), **extra}
+if command == "status":
+    print(ask("status"))
+    sys.exit()
+
+with open(pathlib.Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "santaura-taskbar.lock", "w") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    if command == "remember":
+        remember(side or settings["side"])
+        sys.exit()
+    if command == "reset":
+        side = side or settings["side"]
+        ask("complete")
+        until("sort", "done")
+    side = ask("prepare", side=side or command, look=command == "reset")
+    until("arrange", side, side=side)
+    time.sleep(0.2)
+    until("stretch", side, side=side)
+    remember(side)
+    print(side)

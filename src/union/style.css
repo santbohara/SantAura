@@ -1,0 +1,17 @@
+/* The first definition of a variable wins, so our tokens load before Breeze's. */
+@import "tokens.css";
+@import "/usr/share/union/styles/breeze/contents/css/variables.css";
+@import "/usr/share/union/styles/breeze/contents/css/defaults.css";
+@import "/usr/share/union/styles/breeze/contents/css/button.css";
+@import "/usr/share/union/styles/breeze/contents/css/tabs.css";
+@import "/usr/share/union/styles/breeze/contents/css/delegate.css";
+@import "/usr/share/union/styles/breeze/contents/css/text.css";
+@import "/usr/share/union/styles/breeze/contents/css/check.css";
+@import "/usr/share/union/styles/breeze/contents/css/popup.css";
+@import "/usr/share/union/styles/breeze/contents/css/application.css";
+@import "/usr/share/union/styles/breeze/contents/css/bars.css";
+@import "/usr/share/union/styles/breeze/contents/css/kirigami.css";
+@import "/usr/share/union/styles/breeze/contents/css/tables.css";
+@import "/usr/share/union/styles/breeze/contents/css/calendar.css";
+@import "/usr/share/union/styles/breeze/contents/css/widgets.css";
+@import "santaura.css";

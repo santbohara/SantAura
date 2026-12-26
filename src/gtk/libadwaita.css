@@ -1,0 +1,65 @@
+/* Sant Aura Dark for GTK 4 and GNOME apps, through libadwaita's own variables.
+   Loaded from ~/.config/gtk-4.0/gtk.css; remove that import to turn it off. */
+:root {
+  --window-bg-color: @color.window@;
+  --window-fg-color: @color.text@;
+  --view-bg-color: @color.view@;
+  --view-fg-color: @color.text@;
+  --headerbar-bg-color: @color.window@;
+  --headerbar-fg-color: @color.text@;
+  --headerbar-backdrop-color: @color.window@;
+  --sidebar-bg-color: @color.window@;
+  --sidebar-fg-color: @color.text@;
+  --sidebar-backdrop-color: @color.window@;
+  --sidebar-border-color: rgb(255 255 255 / 6%);
+  --secondary-sidebar-bg-color: @color.window@;
+  --secondary-sidebar-fg-color: @color.text@;
+  --secondary-sidebar-backdrop-color: @color.window@;
+  --secondary-sidebar-border-color: rgb(255 255 255 / 6%);
+  --card-bg-color: @color.raised@;
+  --card-fg-color: @color.text@;
+  --dialog-bg-color: @color.raised@;
+  --dialog-fg-color: @color.text@;
+  --popover-bg-color: @color.raised@;
+  --popover-fg-color: @color.text@;
+  --thumbnail-bg-color: @color.control@;
+  --thumbnail-fg-color: @color.text@;
+  --overview-bg-color: @color.window@;
+  --accent-bg-color: @color.accentFill@;
+  --accent-fg-color: #FFFFFF;
+  --accent-color: @color.link@;
+  --destructive-bg-color: #C9384A;
+  --destructive-color: @color.negative@;
+  --error-color: @color.negative@;
+  --success-color: @color.positive@;
+  --warning-color: @color.neutral@;
+}
+
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom) {
+  --window-radius: @radius.window@px;
+  outline: 1px solid rgb(255 255 255 / 10%);
+  outline-offset: -1px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 45%), 0 1px 6px rgb(0 0 0 / 30%);
+}
+window.csd:backdrop:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom) {
+  box-shadow: 0 16px 48px rgb(0 0 0 / 25%), 0 1px 6px rgb(0 0 0 / 17%);
+}
+
+/* The same title bar buttons as the KDE window frame. */
+windowcontrols { border-spacing: 0; }
+windowcontrols > button { min-width: @window.button@px; min-height: @window.button@px; padding: 0 4px; }
+windowcontrols > button > image, windowcontrols > button:hover > image, windowcontrols > button:active > image {
+  /* The app sets its own icon here, so hide it and draw ours behind. */
+  -gtk-icon-size: 1px;
+  -gtk-icon-transform: scale(0);
+  color: transparent;
+  min-width: @window.button@px;
+  min-height: @window.button@px;
+  padding: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: @window.button@px @window.button@px;
+  box-shadow: none;
+}
+@titlebuttons4@

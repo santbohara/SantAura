@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=Sant Aura Dark
+Description=Dark login screen with soft shapes, matching the Sant Aura Dark desktop
+Author=Sant Aura
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=@version@
+MainScript=Main.qml
+ConfigFile=theme.conf
+Screenshot=preview.png
+Theme-Id=santaura-dark
+Theme-API=2.0
+QtVersion=6

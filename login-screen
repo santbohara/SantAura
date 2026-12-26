@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Install or remove the Sant Aura login screen (SDDM). Needs an administrator, unlike the rest of the theme.
+
+usage: sudo ./login-screen install
+       sudo ./login-screen remove      puts back the login screen you had before
+"""
+import os, pathlib, re, shutil, subprocess, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(os.environ.get("SANTAURA_ROOT", "/"))  # the tests use a folder of their own
+NAME = "santaura-dark"
+BUILT = HERE / "build/login" / NAME
+THEMES = ROOT / "usr/share/sddm/themes"
+TARGET = THEMES / NAME
+BEFORE = "previous-theme"
+SETTINGS = ROOT / "etc/sddm.conf.d/kde_settings.conf"  # the file System Settings writes, so its page keeps working
+
+
+def fail(message):
+    sys.exit(f"Error: {message}")
+
+
+def files():
+    """SDDM's settings files; a later one wins."""
+    return [*sorted((ROOT / "usr/lib/sddm/sddm.conf.d").glob("*")), *sorted((ROOT / "etc/sddm.conf.d").glob("*")), ROOT / "etc/sddm.conf"]
+
+
+def theme_line(text):
+    """Where [Theme] Current= is: (start, end, value), or None."""
+    group = ""
+    at = 0
+    found = None
+    for line in text.splitlines(keepends=True):
+        if line.startswith("["):
+            group = line.strip()
+        elif group == "[Theme]" and (match := re.match(r"\s*Current\s*=(.*)", line)):
+            found = at, at + len(line), match[1].strip()
+        at += len(line)
+    return found
+
+
+def current():
+    """The theme in use and the file that decides it."""
+    result = "", SETTINGS
+    for file in files():
+        if file.is_file() and (found := theme_line(file.read_text())):
+            result = found[2], file
+    return result
+
+
+def choose(theme, file):
+    text = file.read_text() if file.exists() else ""
+    line = f"Current={theme}\n"
+    if found := theme_line(text):
+        text = text[:found[0]] + line + text[found[1]:]
+    elif re.search(r"^\[Theme\]\s*$", text, re.M):
+        text = re.sub(r"^\[Theme\]\s*$\n?", lambda _: "[Theme]\n" + line, text, count=1, flags=re.M)
+    else:
+        text += ("\n" if text else "") + "[Theme]\n" + line
+    file.parent.mkdir(parents=True, exist_ok=True)
+    fresh = file.with_name(f".{file.name}.new")
+    fresh.write_text(text)
+    fresh.chmod(file.stat().st_mode & 0o777 if file.exists() else 0o644)
+    fresh.replace(file)
+    label(file)
+
+
+def label(path):
+    if ROOT == pathlib.Path("/") and shutil.which("restorecon"):
+        subprocess.run(["restorecon", "-R", path], check=False)
+
+
+def region():
+    for name in ("LC_ALL", "LC_TIME", "LANG"):
+        if match := re.match(r"[a-z]{2,3}_[A-Z]{2}\b", os.environ.get(name, "")):
+            return match[0]
+    return "en_US"
+
+
+def install():
+    if not (BUILT / "Main.qml").is_file():
+        fail("the login screen is not built yet; run  python3 build.py  first, without sudo")
+    if not THEMES.is_dir():
+        fail("SDDM is not installed, so there is no login screen to change")
+    theme, file = current()
+    before = theme
+    if theme == NAME and (TARGET / BEFORE).is_file():
+        before = (TARGET / BEFORE).read_text().strip()
+    fresh, old = TARGET.with_name(NAME + ".new"), TARGET.with_name(NAME + ".old")
+    for left in (fresh, old):
+        shutil.rmtree(left, ignore_errors=True)
+    shutil.copytree(BUILT, fresh, copy_function=shutil.copyfile)
+    conf = fresh / "theme.conf"
+    conf.write_text(re.sub(r"^locale=.*$", f"locale={region()}", conf.read_text(), flags=re.M))
+    (fresh / BEFORE).write_text(before + "\n")
+    for path in [fresh, *fresh.rglob("*")]:
+        path.chmod(0o755 if path.is_dir() else 0o644)
+    if TARGET.exists():
+        TARGET.rename(old)
+    fresh.rename(TARGET)
+    shutil.rmtree(old, ignore_errors=True)
+    label(TARGET)
+    choose(NAME, file)
+    print("The Sant Aura login screen is installed. You will see it the next time you log out.")
+    print("Undo: sudo ./login-screen remove")
+
+
+def remove():
+    theme, file = current()
+    if not TARGET.exists():
+        fail("the Sant Aura login screen is not installed, so nothing was changed")
+    if theme == NAME:  # leave it alone when another one was chosen since
+        saved = TARGET / BEFORE
+        before = saved.read_text().strip() if saved.is_file() else ""
+        if before and not (THEMES / before).is_dir():
+            print(f"The earlier login screen ({before}) is gone, so SDDM's own is used.")
+            before = ""
+        choose(before, file)
+        print(f"The login screen is {before or 'SDDM’s own'} again.")
+    shutil.rmtree(TARGET)
+    print("The Sant Aura login screen is removed.")
+
+
+if __name__ == "__main__":
+    actions = {"install": install, "remove": remove}
+    if len(sys.argv) != 2 or sys.argv[1] not in actions:
+        sys.exit(__doc__)
+    if ROOT == pathlib.Path("/") and os.geteuid() != 0:
+        fail(f"this changes the login screen for everyone, so run  sudo ./login-screen {sys.argv[1]}")
+    actions[sys.argv[1]]()
