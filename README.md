@@ -58,7 +58,11 @@ sudo ./login-screen install
 | Command | What it does |
 |---|---|
 | `santaura-taskbar left` or `center` | Moves the apps |
-| `santaura-taskbar reset` | Puts the theme's taskbar back, for example after trying another theme |
+| `santaura-taskbar reset` | Puts the theme's taskbar back at the bottom, for example after trying another theme |
+
+To move the bar to another side or make it shorter, right-click it and choose
+**Show Panel Configuration**. Updates keep what you choose there. **Fit content** makes the bar
+shorter only when the apps are on the left (`santaura-taskbar left`).
 
 ## Update
 
@@ -100,7 +104,7 @@ Then log out and in once.
 - **Your desktop settings change.** Colours, icons, window frame, wallpaper, splash screen,
   taskbar and GTK app settings are all replaced. The first install saves a copy in
   `~/.local/share/santaura-dark/backup`. Do not delete it: uninstalling needs it.
-- **Your taskbar is rearranged.** It moves to the bottom and missing parts are added.
+- **Your taskbar is rearranged.** The first install moves it to the bottom and adds missing parts.
   Use `--keep-panel` to avoid this.
 - **Uninstalling goes back in time.** Your desktop settings return to how they were before the
   first install, so changes you made to them since then are lost.

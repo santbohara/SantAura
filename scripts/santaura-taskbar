@@ -33,9 +33,9 @@ def ask(step, **values):
     answer = answer[1].strip() if answer else ""
     if answer == "no-task-manager":
         fail("no panel with a task manager was found")
-    if step != "pins" and answer.split(" ")[0] not in ("left", "center", "wait", "done"):
+    if step != "saved" and answer.split(" ")[0] not in ("left", "center", "wait", "done"):
         fail(f"Plasma reported: {answer or 'nothing'}")
-    return answer if step == "pins" else answer.split(" ")[0]
+    return answer if step == "saved" else answer.split(" ")[0]
 
 
 def until(step, wanted, **values):
@@ -49,9 +49,9 @@ def until(step, wanted, **values):
 def remember(side):
     settings["side"] = side
     try:
-        settings["pins"] = json.loads(ask("pins"))
+        settings.update(json.loads(ask("saved")))
     except (SystemExit, ValueError):
-        pass  # Plasma is not running; the earlier pins stay
+        pass  # Plasma is not running; what was saved before stays
     new = LAYOUT.with_suffix(".new")
     new.write_text(f"var options = {json.dumps(settings)};\n{LAYOUT.read_text().split(chr(10), 1)[1]}")
     new.replace(LAYOUT)
@@ -66,6 +66,7 @@ while len(args) > 1 and args[-2] == "--set":  # used by install.sh: --set key=va
     key, value = args.pop().split("=", 1)
     extra[key] = int(value) if value.isdigit() else value
     args.pop()
+keep = bool(extra.pop("keep", 0))  # an update: what the user changed about the taskbar stays
 args = ["center" if a == "centre" else a for a in args] or ["status"]
 command, side = args[0], args[1] if len(args) == 2 else None
 if len(args) > 2 or command not in ("left", "center", "toggle", "status", "reset", "remember") \
@@ -87,9 +88,9 @@ with open(pathlib.Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "santaura-ta
         sys.exit()
     if command == "reset":
         side = side or settings["side"]
-        ask("complete")
+        ask("complete", keep=keep)
         until("sort", "done")
-    side = ask("prepare", side=side or command, look=command == "reset")
+    side = ask("prepare", side=side or command, look=command == "reset", keep=keep)
     until("arrange", side, side=side)
     time.sleep(0.2)
     until("stretch", side, side=side)

@@ -48,8 +48,9 @@ if [[ $look == blur && $app_style == breeze ]]; then say "Apps are blurred only 
 blur_args=(); [[ $look == normal ]] || blur_args=(--blur)
 python3 build.py "${blur_args[@]}"
 
-# The window frame is in use, so build-frame swaps it in one step instead.
-for f in "${INSTALLED[@]}"; do [[ $f == santaura-dark/frame ]] || rm -rf "${DATA:?}/$f"; done
+# The window frame is in use, so build-frame swaps it in one step instead. The launcher's logo stays too:
+# if it is gone when the icons change, the taskbar shows an empty space.
+for f in "${INSTALLED[@]}"; do [[ $f == santaura-dark/frame || $f == santaura-dark/launcher.svg ]] || rm -rf "${DATA:?}/$f"; done
 mkdir -p "$DATA" "$BIN" "$DATA/applications"
 cp -r dist/. "$DATA/"
 install -Dm644 scripts/panel.js "$STATE/panel.js"
@@ -123,7 +124,8 @@ icon=$(token panel.launcherIcon)
 logo=/usr/share/icons/hicolor/scalable/places/start-here.svg
 if [[ -r $logo ]] && python3 scripts/launcher_icon.py "$logo" "$STATE/launcher.svg" 2>/dev/null; then icon=$STATE/launcher.svg; fi
 action=reset; [[ $panel == yes ]] || action=remember
-"$BIN/santaura-taskbar" $action "$taskbar" --set icon="$icon" --set clock="$(python3 scripts/clock_size.py "$(token panel.clockPixels)")" >/dev/null \
+keep=(); [[ $first == yes ]] || keep=(--set keep=1)
+"$BIN/santaura-taskbar" $action "$taskbar" --set icon="$icon" "${keep[@]}" --set clock="$(python3 scripts/clock_size.py "$(token panel.clockPixels)")" >/dev/null \
     || say "The panel was left as it was."
 remove_old_name
 say "Sant Aura Dark is installed. Log out and in once to see all of it."

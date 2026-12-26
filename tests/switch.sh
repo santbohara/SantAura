@@ -3,7 +3,7 @@
 # Switching to another global theme and back must bring our taskbar back, and so must install.sh and "reset".
 source "$(dirname "$0")/lib.sh"
 cp -r "$(dirname "$0")/.." "$HOME/src"; cd "$HOME/src"; export PATH="$HOME/.local/bin:$PATH"
-OURS=kickoff,pager,icontasks,panelspacer,marginsseparator,systemtray,digitalclock,showdesktop
+OURS=kickoff,pager,icontasks,marginsseparator,systemtray,digitalclock,showdesktop
 CENTRE=kickoff,pager,panelspacer,icontasks,panelspacer,marginsseparator,systemtray,digitalclock,showdesktop
 PINS=applications:systemsettings.desktop,preferred://browser
 read_key() { js "panels()[0].widgets('org.kde.plasma.$1').forEach(function(w){w.currentConfigGroup=['$2'];print(w.readConfig('$3'))})"; }
@@ -27,9 +27,9 @@ if [[ $1 == themes ]]; then
     equal "reset sets the look" "$(state | cut -d' ' -f1-8)" "$(cut -d' ' -f1-8 <<<"$want")"
 else
     # What trying another global theme used to leave behind.
-    js 'panels()[0].widgets().forEach(function(w){if(["pager","marginsseparator","showdesktop"].indexOf(w.type.replace("org.kde.plasma.",""))!==-1)w.remove()});panels()[0].addWidget("org.kde.plasma.minimizeall")'; sleep .5
-    equal "broken on purpose" "$(order)" kickoff,icontasks,panelspacer,systemtray,digitalclock,minimizeall
-    ./install.sh --keep-panel >>"$HOME/install.log" 2>&1; equal "--keep-panel leaves it" "$(order)" kickoff,icontasks,panelspacer,systemtray,digitalclock,minimizeall
+    js 'panels()[0].widgets().forEach(function(w){if(["pager","marginsseparator","showdesktop"].indexOf(w.type.replace("org.kde.plasma.",""))!==-1)w.remove()});panels()[0].addWidget("org.kde.plasma.minimizeall");panels()[0].addWidget("org.kde.plasma.panelspacer")'; sleep .5
+    equal "broken on purpose" "$(order)" kickoff,icontasks,systemtray,digitalclock,minimizeall,panelspacer
+    ./install.sh --keep-panel >>"$HOME/install.log" 2>&1; equal "--keep-panel leaves it" "$(order)" kickoff,icontasks,systemtray,digitalclock,minimizeall,panelspacer
     ./install.sh >>"$HOME/install.log" 2>&1; equal "install repairs it" "$(order)" $OURS; equal "same look and pins after that" "$(state)" "$want"; shot repaired .8
     santaura-taskbar reset >/dev/null; equal "reset twice changes nothing" "$(order) $(state)" "$OURS $want"
     js 'panels()[0].addWidget("org.kde.plasma.calculator")'; sleep .5; santaura-taskbar reset center >/dev/null; equal "a widget the user added stays" "$(order)" $CENTRE,calculator

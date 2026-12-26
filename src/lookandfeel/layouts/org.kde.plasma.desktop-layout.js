@@ -1,8 +1,9 @@
-var options = {"side": "@panel.taskbar@", "height": @panel.height@, "icon": "@panel.launcherIcon@", "desk": "santaura-show-desktop-symbolic", "clock": 8, "pins": []};
+var options = {"side": "@panel.taskbar@", "height": @panel.height@, "icon": "@panel.launcherIcon@", "desk": "santaura-show-desktop-symbolic", "clock": 8, "pins": [], "edge": "bottom", "width": "fill"};
 // The taskbar for "Desktop and window layout" in System Settings and for new accounts.
 // santaura-taskbar keeps the line above up to date, so switching themes brings the same taskbar back.
 var panel = new Panel;
-panel.location = "bottom";
+panel.location = options.edge;
+panel.lengthMode = options.width;
 panel.height = options.height;
 panel.floating = true;
 
@@ -16,9 +17,12 @@ function add(type, group, values) {
 
 add("kickoff", "General", {icon: options.icon});
 add("pager");
-if (options.side === "center") { add("panelspacer"); }
-add("icontasks", "General", options.pins.length ? {fill: false, launchers: options.pins} : {fill: false});
-add("panelspacer");
+// In the centre the apps need a spacer on each side; on the left the app list takes the free space itself.
+var center = options.side === "center", apps = {fill: !center};
+if (options.pins.length) { apps.launchers = options.pins; }
+if (center) { add("panelspacer"); }
+add("icontasks", "General", apps);
+if (center) { add("panelspacer"); }
 add("marginsseparator");
 add("systemtray");
 add("digitalclock", "Appearance", {autoFontAndSize: false, fontSize: options.clock, fontWeight: 500});
