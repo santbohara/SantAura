@@ -12,7 +12,7 @@ empty folder for each test:
 | `cycle.sh` | Install, update and uninstall |
 | `switch.sh themes`, `switch.sh repair` * | Trying another global theme, and repairing the taskbar |
 | `look.sh left`, `popups.sh`, `menu.sh`, `icons.sh` | Taskbar, popups, desktop menu and icons |
-| `settings.sh union`, `apps.sh` | System Settings and common apps |
+| `settings.sh union`, `apps.sh`, `fields.sh` | System Settings, common apps and text fields |
 | `splash.sh` | Splash screen |
 | `gtk.sh`, `gtk_buttons.sh`, `gtk_firefox.sh` * | GTK apps |
 | `frame.sh`, `frame_stress.sh`, `frame_scale.sh 1.5` * | Window frame |

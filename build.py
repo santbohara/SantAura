@@ -270,12 +270,12 @@ def button():
 def lineedit():
     s, r = Sheet(), R["control"]
     s.frame("base", r, "Text", .08, "Text", .05)
+    # Only the Tab key brings a line. The margin of these three is how far they reach outside the field.
     s.frame("hover", r, "Text", .04)
-    s.frame("focus", r, None, 1, "ButtonFocus", 1, line_w=1.5)
-    s.frame("focusframe", r + 2, None, 1, "ButtonFocus", .35, line_w=2)
-    for p in ("base-", "hover-", "focus-"):
-        s.margins(p, 6)
-    s.margins("focusframe-", 2)
+    s.frame("focus", r, "Text", .04)
+    s.frame("focusframe", r + 2, None, 1, "ButtonFocus", 1, line_w=1.5)
+    for p, margin in (("base-", 6), ("hover-", .001), ("focus-", .001), ("focusframe-", 2)):
+        s.margins(p, margin)
     s.hint("hint-focus-over-base", 2, 2)
     return s.text()
 

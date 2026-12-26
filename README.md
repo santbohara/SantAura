@@ -68,6 +68,7 @@ Do this too if the rounded window corners or the blur disappear after a system u
 cd SantAura
 git pull
 ./install.sh
+sudo ./login-screen install   # only if you use the login screen
 ```
 
 ## Uninstall

@@ -5,6 +5,8 @@ import QtQuick.Controls.Basic
 TextField {
     id: field
 
+    // Only the Tab key brings the blue line; otherwise the text cursor shows where you type.
+    readonly property bool visualFocus: activeFocus && (focusReason === Qt.TabFocusReason || focusReason === Qt.BacktabFocusReason)
     property real zoom: 1
 
     Accessible.name: placeholderText
@@ -20,12 +22,12 @@ TextField {
     verticalAlignment: TextInput.AlignVCenter
 
     background: Rectangle {
-        border.color: field.activeFocus ? "@color.accent@" : Qt.rgba(1, 1, 1, 0.12)
-        border.width: field.activeFocus ? 1.5 : 1
-        color: Qt.rgba(0.1, 0.1, 0.11, 0.82)
+        border.color: field.visualFocus ? "@color.accent@" : Qt.rgba(1, 1, 1, 0.12)
+        border.width: field.visualFocus ? 1.5 : 1
+        color: field.activeFocus ? Qt.rgba(0.17, 0.17, 0.18, 0.82) : Qt.rgba(0.1, 0.1, 0.11, 0.82)
         radius: height / 2
 
-        Behavior on border.color {
+        Behavior on color {
             ColorAnimation {
                 duration: 150
             }

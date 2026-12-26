@@ -36,6 +36,26 @@ switch, switchdelegate {
 }
 slider > handle, rangeslider > handle { border: none; border-radius: 9px; }
 
+/* Text fields and flat buttons: a soft fill under the pointer, no blue line. Only the Tab key brings the line, to show where you are. */
+textfield, textarea, searchfield, spinbox, combobox.editable, combobox.flat.editable {
+    &:hovered { border: 1px solid var(--view-border-color); background-color: modify-color(var(--view-text-color) set-alpha 0.06); }
+    &:active-focus { border: 1px solid modify-color(var(--view-text-color) set-alpha 0.22); }
+    &:visual-focus { border: 1px solid var(--highlight-color); }
+}
+toolbutton, button.flat, combobox.flat, roundbutton.flat {
+    &:hovered { border: none; background-color: modify-color(var(--window-text-color) set-alpha 0.09); }
+    &:pressed { border: none; background-color: modify-color(var(--window-text-color) set-alpha 0.14); }
+    &:visual-focus { border: 1px solid var(--highlight-color); }
+    &.with-menu-button > indicator:hovered { border-left: 1px solid modify-color(var(--window-text-color) set-alpha 0.15); }
+}
+toolbutton:checked:hovered { background-color: modify-color(var(--window-text-color) set-alpha 0.24); }
+spinbox > indicator {
+    &:hovered { border: none; background-color: modify-color(var(--view-text-color) set-alpha 0.09); }
+    &:pressed { border: none; background-color: modify-color(var(--view-text-color) set-alpha 0.14); }
+    &.decrease { &:hovered, &:pressed { border-right: none; } }
+    &.increase { &:hovered, &:pressed { border-left: none; } }
+}
+toolbutton.raised:hovered { border: 1px solid var(--highlight-color); background-color: var(--button-active-background-color); }
 textfield, searchfield, spinbox { border-radius: @radius.control@px; }
 checkbox > indicator, checkdelegate > indicator { border-radius: 5px; }
 tabbutton { border-radius: @radius.control@px; border: none; }

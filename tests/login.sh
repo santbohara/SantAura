@@ -8,7 +8,10 @@ python3 "$P/tests/login_service.py" "$HOME/sock" Secret-1 "$HOME/service.log" & 
 [[ ${1:-} == plain ]] || export QML2_IMPORT_PATH=/usr/share/sddm/themes/silent/components/ QT_IM_MODULE=qtvirtualkeyboard
 sddm-greeter-qt6 --socket "$HOME/sock" --theme "$theme" >"$HOME/greeter.log" 2>&1 & greeter=$!
 shot start 2.5; equal "it reached the login service" "$(cat "$HOME/service.log")" connected
-point type wrong; shot typed .4; point key enter; shot failed 1.2; equal "a wrong password is refused" "$(tail -1 "$HOME/service.log")" "login $USER wrong plasma.desktop"
+# A blue line along the top of the password field, which only the Tab key brings
+line() { python3 -W ignore -c 'import sys;from PIL import Image;d=Image.open(sys.argv[1]).convert("RGB").crop((850,860,1050,874)).getdata();sys.exit(0 if sum(r<90 and 90<g<150 and b>200 for r,g,b in d)>150 else 1)' "$SHOTS/$1.png"; }
+point type wrong; shot typed .4; if line typed; then echo "FAIL no line while typing"; fails=$((fails + 1)); else echo "PASS no line while typing"; fi; point key tab; point key backtab; shot tabbed .4; check "the Tab key brings the line" line tabbed
+point key enter; shot failed 1.2; equal "a wrong password is refused" "$(tail -1 "$HOME/service.log")" "login $USER wrong plasma.desktop"
 # One account: the switcher is still there, for typing another name and for coming back.
 point 960 837 click; shot users .6; point key down; point key down; point key enter; shot someone .5; point type guest; point key enter; point type no; point key enter; sleep .9; equal "someone else can log in" "$(tail -1 "$HOME/service.log")" "login guest wrong plasma.desktop"
 point key backtab; point key enter; sleep .5; shot back .1; point key down; point key enter; sleep .3
