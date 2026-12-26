@@ -237,8 +237,12 @@ def tasks():
     for pre, pos in (("", "bottom"), ("north-", "top"), ("west-", "left"), ("east-", "right")):
         for name, (fill, op, cls, pop) in look.items():
             s.frame(pre + name, r, fill, op, c=corner.get(name, 15), gap=gap, extra=pill(cls, pop, pos))
-    s.margins("normal-", 4, 3, 6, 3)
-    arrow = {"top": "M2 7l4-4 4 4", "bottom": "M2 3l4 4 4-4", "left": "M7 2L3 6l4 4", "right": "M3 2l4 4-4 4"}
+    # Space around the icon: 6 px on the side of the screen edge, where the bar is, 4 px opposite and 3 px to the next app.
+    # Every edge needs its own; without one Plasma takes the size of the corner tiles, which leaves a dot of an icon.
+    for pre, space in (("", (4, 3, 6, 3)), ("north-", (6, 3, 4, 3)), ("west-", (3, 4, 3, 6)), ("east-", (3, 6, 3, 4))):
+        s.margins(pre + "normal-", *space)
+    # For an app with several windows. At the sides there is less room between the line and the icon, so those are flatter.
+    arrow = {"top": "M2 9l4-4 4 4", "bottom": "M2 3l4 4 4-4", "left": "M6 2.5L3 6l3 3.5", "right": "M6 2.5l3 3.5-3 3.5"}
     for side, d in arrow.items():
         s.shape(f"group-expander-{side}", 12, 12, lambda y, d=d: f'<g transform="translate(0 {y})"><path d="{d}" fill="none" class="ColorScheme-Text" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>')
     return s.text()
