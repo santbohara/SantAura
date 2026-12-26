@@ -37,8 +37,12 @@ Then log out and in once.
 | Option | What it does |
 |---|---|
 | `./install.sh --taskbar=left` | Puts the taskbar apps on the left instead of the centre |
+| `./install.sh --blur` | Adds a soft blur to the taskbar, popups and [KDE's system apps](#limitations) |
+| `./install.sh --normal` | Goes back to the normal look, which is the default |
 | `./install.sh --keep-panel` | Leaves your taskbar as it is |
 | `./install.sh --app-style=breeze` | Uses KDE's normal app style, if some apps look wrong |
+
+Log out and in after changing the blur. Updates keep your choice.
 
 ### Login screen (optional)
 
@@ -58,7 +62,7 @@ sudo ./login-screen install
 
 ## Update
 
-Do this too if the rounded window corners disappear after a Plasma update.
+Do this too if the rounded window corners or the blur disappear after a system update.
 
 ```bash
 cd SantAura
@@ -80,6 +84,10 @@ Then log out and in once.
 
 - Made for Fedora KDE. Other distributions are not supported.
 - Dark only. There is no light version.
+- `--blur` changes only Dolphin, System Settings, Info Center, System Monitor and Discover. Menus
+  and message boxes stay solid. It does not work in apps together with `--app-style=breeze`.
+- KDE cannot blur behind a window while it bends. If you use KDE's Wobbly Windows or Magic Lamp
+  effect, the blur is missing while you drag or minimise a window.
 - Some apps, such as Flatpak and Electron apps, may keep their own look.
 - The lock screen keeps KDE's own design.
 - The login screen's buttons are in English only.
@@ -97,6 +105,9 @@ Then log out and in once.
 - **The window frame is compiled on your computer** and loaded by KDE's window manager. A fault
   in it could affect your whole desktop. After a Plasma update that changes KDE's window library,
   KDE's own frame is used until you run `./install.sh` again.
+- **`--blur` adds a small helper**, also compiled on your computer. It changes only the apps named
+  above, but every Qt app loads it, so a fault in it could stop apps from opening. After a Qt
+  update it stays off until you run `./install.sh` again.
 - **The login screen is a system change** and needs your administrator password. If it fails, you
   may not be able to log in the normal way.
 

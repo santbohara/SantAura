@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Compile the helper that blurs KDE's system apps, or reuse the last build when nothing changed. usage: build-blur <target dir>
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")/.."
+library=$(readlink -f /usr/lib64/libQt6Core.so.6)
+key=$({ cat src/blur/* build/tokens.h; echo "$library"; } | sha256sum | cut -c1-16)
+built=$PWD/build/blur/$key
+if [[ ! -e $built/window.so ]]; then
+    if [[ ! -d /usr/include/qt6/QtWidgets ]]; then
+        echo "Blur was not turned on because this package is missing:"
+        echo "  sudo dnf install qt6-qtbase-devel    and then ./install.sh again"
+        exit 3
+    fi
+    work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    if ! { cmake -S src/blur -B "$work" -DSANTAURA_TOKENS_DIR="$PWD/build" && cmake --build "$work" -j4; } >"$work/log" 2>&1; then
+        echo "The blur helper could not be built, so apps keep the normal look:"; tail -n 15 "$work/log"; exit 1
+    fi
+    rm -rf build/blur; mkdir -p "$built"; cp "$work/santaurablur.so" "$work/window.so" "$built/"
+fi
+# Programs that are open keep using the old files, so put new ones in their place instead of writing over them.
+put() { install -Dm755 "$1" "$2.new"; mv -f "$2.new" "$2"; }
+put "$built/window.so" "$1/window.so"
+put "$built/santaurablur.so" "$1/plugins/generic/santaurablur.so"
+echo "$library" >"$1/built-for"

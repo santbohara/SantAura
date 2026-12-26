@@ -8,4 +8,9 @@ santaura_dark="@STATE@"
 if [ -r "$santaura_dark/frame/built-for" ] && [ "$(cat "$santaura_dark/frame/built-for")" = "$(readlink -f /usr/lib64/libkdecorations3.so.6)" ]; then
     export QT_PLUGIN_PATH="$santaura_dark/frame/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
 fi
+# The same for the blur, which is only there after "./install.sh --blur": without it, apps have their normal solid look.
+if [ -r "$santaura_dark/blur/built-for" ] && [ "$(cat "$santaura_dark/blur/built-for")" = "$(readlink -f /usr/lib64/libQt6Core.so.6)" ]; then
+    export QT_PLUGIN_PATH="$santaura_dark/blur/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
+    export QT_QPA_GENERIC_PLUGINS="santaurablur:$santaura_dark/blur${QT_QPA_GENERIC_PLUGINS:+,$QT_QPA_GENERIC_PLUGINS}"
+fi
 unset santaura_dark

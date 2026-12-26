@@ -9,8 +9,8 @@ CONFIG_FILES=(kdeglobals kdedefaults plasmarc plasmashellrc plasma-org.kde.plasm
     gtk-3.0/settings.ini gtk-3.0/colors.css gtk-3.0/gtk.css gtk-3.0/window_decorations.css gtk-3.0/assets
     gtk-4.0/settings.ini gtk-4.0/colors.css gtk-4.0/gtk.css gtk-4.0/window_decorations.css gtk-4.0/assets
     xsettingsd/xsettingsd.conf Trolltech.conf)
-INSTALLED=(themes/Santaura-Dark color-schemes/SantauraDark.colors plasma/desktoptheme/Santaura-Dark plasma/look-and-feel/org.santaura.dark union/styles/santaura-dark
-    wallpapers/SantauraDark applications/org.santaura.taskbar.desktop santaura-dark/panel.js santaura-dark/launcher.svg santaura-dark/desktop-menu santaura-dark/frame
+INSTALLED=(themes/Santaura-Dark color-schemes/SantauraDark.colors plasma/desktoptheme/Santaura-Dark plasma/look-and-feel/org.santaura.dark union/styles/santaura-dark union/styles/santaura-dark-blur
+    wallpapers/SantauraDark applications/org.santaura.taskbar.desktop santaura-dark/panel.js santaura-dark/launcher.svg santaura-dark/desktop-menu santaura-dark/frame santaura-dark/blur santaura-dark/look
     icons/hicolor/scalable/actions/santaura-show-desktop-symbolic.svg)
 SESSION_ENV=$CONF/plasma-workspace/env/santaura-dark.sh
 # Until 2026-12-26 the theme was called "Sann Dark". These are the files it left.

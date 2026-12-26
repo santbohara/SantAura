@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Move and click the pointer, or type, inside the hidden test session.
-usage: pointer.py x y [click|double|right|glide]   |   pointer.py type <text>   |   pointer.py key <name>"""
-import os, socket, struct, sys, time
+usage: pointer.py x y [click|double|right|glide]   |   pointer.py x y drag <x> <y> <seconds>   |   pointer.py type <text>   |   pointer.py key <name>"""
+import math, os, socket, struct, sys, time
 s = socket.socket(socket.AF_UNIX); s.connect(os.path.join(os.environ["XDG_RUNTIME_DIR"], os.environ["WAYLAND_DISPLAY"])); s.settimeout(2)
 send = lambda obj, op, body=b"": s.sendall(struct.pack("<IHH", obj, op, 8 + len(body)) + body)
 text = lambda t: struct.pack("<I", len(t) + 1) + (t.encode() + b"\0").ljust((len(t) + 4) // 4 * 4, b"\0")
@@ -35,6 +35,13 @@ action = (sys.argv + [""])[3]
 if action == "glide":  # menus only follow a pointer that keeps moving
     for i in range(12):
         send(4, 9, fixed(float(sys.argv[1]) - 44 + 4 * i) + fixed(float(sys.argv[2]) - 5.5 + i / 2)); time.sleep(.03)
+if action == "drag":  # to the second place, and to and fro around it until the time is up
+    to, end = [float(v) for v in sys.argv[4:6]], time.time() + float(sys.argv[6]); at = [float(v) for v in sys.argv[1:3]]; i = 0
+    send(4, 2, struct.pack("<II", 272, 1)); time.sleep(.05)
+    while time.time() < end or i % 40:
+        i += 1; f = min(i / 25, 1); sway = 30 * math.sin(i * math.pi / 20)
+        send(4, 9, fixed(at[0] + (to[0] - at[0]) * f + sway) + fixed(at[1] + (to[1] - at[1]) * f + sway / 3)); time.sleep(.016)
+    send(4, 2, struct.pack("<II", 272, 0))
 button = 273 if action == "right" else 272
 for _ in range({"click": 1, "double": 2, "right": 1}.get(action, 0)):
     send(4, 2, struct.pack("<II", button, 1)); time.sleep(.05); send(4, 2, struct.pack("<II", button, 0)); time.sleep(.08)

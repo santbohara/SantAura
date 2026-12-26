@@ -20,6 +20,7 @@ public:
     QColor foreground() const;
 
 private:
+    void updateBlur();
     void updateButtons();
     void updateShadow();
     qreal titleBarHeight() const;

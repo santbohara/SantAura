@@ -4,13 +4,14 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 source scripts/common.sh
 
-taskbar= app_style=union panel=yes
+taskbar= app_style=union panel=yes look=
 for a in "$@"; do
     case $a in
         --taskbar=left|--taskbar=center) taskbar=${a#*=} ;;
         --app-style=breeze|--app-style=union) app_style=${a#*=} ;;
         --keep-panel) panel=no ;;
-        -h|--help) say "Usage: ./install.sh [--taskbar=left|center] [--app-style=union|breeze] [--keep-panel]"; exit 0 ;;
+        --normal|--blur) look=${a#--} ;;
+        -h|--help) say "Usage: ./install.sh [--taskbar=left|center] [--normal|--blur] [--app-style=union|breeze] [--keep-panel]"; exit 0 ;;
         *) die "unknown option: $a (see --help)" ;;
     esac
 done
@@ -23,9 +24,6 @@ version=$(plasmashell --version | awk '{print $2}')
 if [[ $app_style == union ]] && ! compgen -G "/usr/lib*/qt6/plugins/styles/*nion*.so" >/dev/null || [[ ! -d /usr/share/union/styles/breeze ]]; then
     say "Union is not installed, so apps will use Breeze."; app_style=breeze
 fi
-
-python3 build.py
-
 [[ ! -d $OLD_STATE || -L $OLD_STATE ]] || panel=yes  # the launcher icon has a new path
 adopt_old_name
 first=no
@@ -43,6 +41,12 @@ fi
 # Updating keeps the taskbar where it is unless told otherwise.
 if [[ -z $taskbar && $first == no && -r $STATE/panel.js ]]; then taskbar=$(scripts/santaura-taskbar status 2>/dev/null) || taskbar=; fi
 taskbar=${taskbar:-center}
+# The same for the blur.
+if [[ -z $look && -r $STATE/look ]]; then look=$(<"$STATE/look"); fi
+[[ $look == blur ]] || look=normal
+if [[ $look == blur && $app_style == breeze ]]; then say "Apps are blurred only with the Union app style; the taskbar and popups are."; fi
+blur_args=(); [[ $look == normal ]] || blur_args=(--blur)
+python3 build.py "${blur_args[@]}"
 
 # The window frame is in use, so build-frame swaps it in one step instead.
 for f in "${INSTALLED[@]}"; do [[ $f == santaura-dark/frame ]] || rm -rf "${DATA:?}/$f"; done
@@ -60,6 +64,8 @@ print(v)' "$1"; }
 # The window frame comes first, because the next step makes KWin look for it. KDE's own is used when ours cannot be built.
 frame=(org.kde.breeze Breeze)
 if scripts/build-frame "$STATE/frame"; then frame=(org.santaura.frame "Sant Aura Dark"); else rm -rf "${STATE:?}/frame"; fi
+echo "$look" >"$STATE/look"
+if [[ $look == blur ]] && ! scripts/build-blur "$STATE/blur"; then rm -rf "${STATE:?}/blur"; fi
 plasma-apply-lookandfeel -a org.santaura.dark >/dev/null
 icons=Papirus-Dark
 if [[ ! -e /usr/share/icons/$icons/index.theme && ! -e $DATA/icons/$icons/index.theme ]]; then
@@ -121,4 +127,9 @@ action=reset; [[ $panel == yes ]] || action=remember
     || say "The panel was left as it was."
 remove_old_name
 say "Sant Aura Dark is installed. Log out and in once to see all of it."
+if [[ $look == blur ]]; then
+    effect() { [[ $(dbus-send --session --print-reply --dest=org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded "string:$1" 2>/dev/null) == *"$2"* ]]; }
+    if effect blur false; then say "KDE's Blur effect is off, so apps stay solid. Turn it on in System Settings > Desktop Effects."; fi
+    if effect wobblywindows true; then say "KDE's Wobbly Windows effect is on, so the blur is missing while you drag a window. You can turn it off in System Settings > Desktop Effects."; fi
+fi
 say "Taskbar: santaura-taskbar left | center | reset     Undo everything: ./uninstall.sh"

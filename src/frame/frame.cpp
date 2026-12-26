@@ -10,6 +10,7 @@
 #include <QFontMetricsF>
 #include <QPainter>
 #include <QPainterPath>
+#include <QRegion>
 #include <QTimer>
 
 using namespace KDecoration3;
@@ -41,6 +42,7 @@ bool Frame::init()
         update(titleBar());
     });
     connect(w, &DecoratedWindow::paletteChanged, this, [this] {
+        updateBlur();
         update();
     });
     connect(w, &DecoratedWindow::activeChanged, this, [this] {
@@ -122,8 +124,15 @@ void Frame::updateFrame()
     setBorderOutline(w->isMaximized() ? BorderOutline() : BorderOutline(pixelSize(w->nextScale()), line, radius));
     setOpaque(false);
 
+    updateBlur();
     updateButtons();
     update();
+}
+
+void Frame::updateBlur()
+{
+    // Only the apps with a blurred background have a see-through title bar.
+    setBlurRegion(background().alpha() < 255 ? QRegion(titleBar().toAlignedRect()) : QRegion());
 }
 
 void Frame::updateButtons()

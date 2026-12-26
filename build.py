@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Sant Aura Dark from tokens.json into dist/. Needs only the Python standard library."""
+"""Build Sant Aura Dark from tokens.json into dist/. Needs only the Python standard library. usage: build.py [--blur]"""
 import base64, json, math, pathlib, shutil, struct, sys, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -9,7 +9,10 @@ import gtk_theme
 
 OUT = ROOT / "dist"
 T = json.loads((ROOT / "tokens.json").read_text())
-C, R, O = T["color"], T["radius"], T["opacity"]
+C, R, O, B = T["color"], T["radius"], T["opacity"], T["blur"]
+BLUR = "--blur" in sys.argv[1:]
+if BLUR:
+    O.update(popup=B["popup"], panel=B["panel"])
 VERSION = "0.1.0"
 SIDES = ("topleft", "top", "topright", "left", "center", "right", "bottomleft", "bottom", "bottomright")
 
@@ -19,7 +22,8 @@ def rgb(h):
 
 
 # ---------------------------------------------------------------- colour scheme
-def color_scheme():
+def color_scheme(see_through=False):
+    """With see_through, for the blurred apps: one see-through window background; what lies on it only lightens it a little."""
     def group(name, bg, alt, fg=None, dim=None, link=None, visited=None):
         rows = {
             "BackgroundAlternate": alt, "BackgroundNormal": bg,
@@ -29,7 +33,15 @@ def color_scheme():
             "ForegroundNeutral": C["neutral"], "ForegroundNormal": fg or C["text"],
             "ForegroundPositive": C["positive"], "ForegroundVisited": visited or C["visited"],
         }
-        return f"[{name}]\n" + "".join(f"{k}={rgb(v)}\n" for k, v in rows.items()) + "\n"
+        values = {k: rgb(v) for k, v in rows.items()}
+        kind = name.removeprefix("Colors:").split("]")[0]
+        if see_through and kind in ("Window", "Header", "View", "Button"):
+            values["BackgroundNormal"] = {"View": faint("view"), "Button": faint("control")}.get(kind, window)
+            values["BackgroundAlternate"] = faint("raised")
+        return f"[{name}]\n" + "".join(f"{k}={v}\n" for k, v in values.items()) + "\n"
+
+    faint = lambda name: f"{rgb(B[name][0])},{round(255 * B[name][1])}"
+    window = rgb(C["window"]) + (f",{round(255 * B['window'])}" if see_through else "")
 
     s = ("[ColorEffects:Disabled]\nColor=56,56,58\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\n"
          "ContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2\n\n"
@@ -44,8 +56,8 @@ def color_scheme():
     s += group("Colors:View", C["view"], C["raised"])
     s += group("Colors:Window", C["window"], C["raised"])
     s += "[General]\nColorScheme=SantauraDark\nName=Sant Aura Dark\nshadeSortColumn=true\n\n[KDE]\ncontrast=4\n" + f"frameContrast={T['frameContrast']['union']}\n\n"
-    s += (f"[WM]\nactiveBackground={rgb(C['window'])}\nactiveBlend={rgb(C['text'])}\nactiveForeground={rgb(C['text'])}\n"
-          f"inactiveBackground={rgb(C['window'])}\ninactiveBlend={rgb(C['textDim'])}\ninactiveForeground={rgb(C['textDim'])}\n")
+    s += (f"[WM]\nactiveBackground={window}\nactiveBlend={rgb(C['text'])}\nactiveForeground={rgb(C['text'])}\n"
+          f"inactiveBackground={window}\ninactiveBlend={rgb(C['textDim'])}\ninactiveForeground={rgb(C['textDim'])}\n")
     return s
 
 
@@ -403,11 +415,17 @@ def main():
                 shutil.copyfile(f, OUT / path)
             else:
                 write(path, fill(f.read_text()))
-    union = "union/styles/santaura-dark/"
-    write(union + "metadata.json", json.dumps({"input-type": "css", "name": "Sant Aura Dark", "description": "Clean, rounded app style", "version": "6.8",
-                                                "license": "GPL-3.0-or-later", "authors": ["Sant Aura"]}, indent=2) + "\n")
-    for f in sorted((ROOT / "src/union").glob("*.css")):
-        write(union + "contents/css/" + f.name, fill(f.read_text()))
+    # The blurred apps have their own copy of the app style, so nothing changes in all the others. System Settings doesn't list it.
+    for union in ("union/styles/santaura-dark/", "union/styles/santaura-dark-blur/")[:1 + BLUR]:
+        write(union + "metadata.json", json.dumps({"input-type": "css", "name": "Sant Aura Dark", "description": "Clean, rounded app style", "version": "6.8",
+                                                    "license": "GPL-3.0-or-later", "authors": ["Sant Aura"]} | ({"hidden": True} if "blur" in union else {}), indent=2) + "\n")
+        for f in sorted((ROOT / "src/union").glob("*.css")):
+            if f.name != "blur.css":
+                write(union + "contents/css/" + f.name, fill(f.read_text()))
+    if BLUR:
+        rules = fill((ROOT / "src/union/blur.css").read_text())
+        write(union + "contents/css/santaura.css", (OUT / union / "contents/css/santaura.css").read_text() + "\n" + rules)
+        write("santaura-dark/blur/SantauraDark.colors", color_scheme(see_through=True))
     for path, text in gtk_theme.files(T, ROOT, fill).items():
         write(path, text)
     shutil.copytree(ROOT / "src/wallpaper", OUT / "wallpapers/SantauraDark", dirs_exist_ok=True)
@@ -427,8 +445,10 @@ def main():
             f"inline constexpr double windowRadius = {R['window']};\ninline constexpr double titleBar = {frame['titleBar']};\n"
             f"inline constexpr double button = {frame['button']};\ninline constexpr double outline = {frame['outline']};\n"
             f"inline constexpr double inactiveShadowStrength = {frame['inactiveShadow']};\n"
-            f"inline constexpr unsigned negative = 0x{C['negative'][1:]};\n"
-            f"inline constexpr Shadow windowShadow{shadow('window')};\ninline constexpr Shadow windowEdgeShadow{shadow('windowEdge')};\n}}\n")
+            f"inline constexpr unsigned negative = 0x{C['negative'][1:]};\ninline constexpr unsigned view = 0x{C['view'][1:]};\n"
+            + "".join(f"inline constexpr unsigned blur{name.capitalize()} = 0x{round(255 * alpha):02X}{color[1:]};\n"
+                      for name, (color, alpha) in (("window", (C["window"], B["window"])), *((k, B[k]) for k in ("view", "control", "raised"))))
+            + f"inline constexpr Shadow windowShadow{shadow('window')};\ninline constexpr Shadow windowEdgeShadow{shadow('windowEdge')};\n}}\n")
     if not header.exists() or header.read_text() != text:  # an unchanged file keeps the compiler from starting over
         header.write_text(text)
     print(f"built {sum(1 for p in OUT.rglob('*') if p.is_file())} files in {OUT}")

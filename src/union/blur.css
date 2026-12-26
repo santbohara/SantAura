@@ -1,0 +1,23 @@
+/* Only for the apps with a blurred background. The window has the one see-through background,
+   so whatever lies on it must not add another. */
+page, pane, stackview, scrollview, scrollareacorner, groupbox, widget, statusbar, navigationtabbar {
+    background-color: transparent;
+    .inactive & { background-color: transparent; }
+}
+applicationheader, toolbar, menubar, dockwidget {
+    background-color: transparent;
+    &.header, &.footer, &[colorset="window"], &[colorset="header"], &.header[colorset="window"] {
+        background-color: transparent;
+        .inactive & { background-color: transparent; }
+    }
+    .inactive & { background-color: transparent; }
+}
+overlaydrawer {
+    background-color: transparent;
+    &[colorset="window"] { background-color: transparent; }
+}
+
+/* What opens on top of a page stays solid, because nothing blurs the page behind it. */
+menu, popup, overlaydrawer.modal, drawer.modal { background-color: @color.window@; }
+dialog { background-color: @color.view@; }
+popup.combobox { background-color: @color.window@; }
