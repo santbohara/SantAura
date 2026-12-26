@@ -13,4 +13,11 @@ if [ -r "$santaura_dark/blur/built-for" ] && [ "$(cat "$santaura_dark/blur/built
     export QT_PLUGIN_PATH="$santaura_dark/blur/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
     export QT_QPA_GENERIC_PLUGINS="santaurablur:$santaura_dark/blur${QT_QPA_GENERIC_PLUGINS:+,$QT_QPA_GENERIC_PLUGINS}"
 fi
+# Use our lock screen only with the Plasma series it was tested with; otherwise KDE's own is used.
+rm -f "$santaura_dark/lock.env"
+if [ -r "${santaura_dark%/*}/plasma/shells/org.santaura.lock/contents/lockscreen/LockScreen.qml" ]; then
+    case "$(readlink -f /usr/lib64/libKScreenLocker.so.6)" in
+        */libKScreenLocker.so.6.8.*) echo "PLASMA_DEFAULT_SHELL=org.santaura.lock" >"$santaura_dark/lock.env" ;;
+    esac
+fi
 unset santaura_dark

@@ -20,7 +20,13 @@ empty folder for each test:
 | `blur.sh options`, `blur.sh apps` *, `blur.sh menus` * | `--blur` and `--normal` |
 | `frame_missing.sh` | What happens when the window frame cannot be built |
 | `login.sh`, `login.sh plain`, `login_many.sh 1.5` | Login screen, with a stand-in for the login service |
+| `lock.sh use`, `open`, `quick`, `wrong`, `broken`, `settings`, `displays` ** | Lock screen; start it with `lock_session.sh` instead |
 
-Put `FRAME=1` in front of the tests marked with *, and `DISPLAYS=2` in front of the one marked with **.
+Put `FRAME=1` in front of the tests marked with *, and `DISPLAYS=2` in front of those marked with **.
+
+`lock_session.sh` really locks the hidden session. It needs the package `bubblewrap` and uses a
+stand-in for the password check, so your own password is never asked for:
+
+    tests/lock_session.sh /tmp/santaura-test-2 tests/lock.sh use
 
 `tests/login_install.sh` and `tests/svg_check.py` run on their own, without a session.

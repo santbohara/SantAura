@@ -15,6 +15,7 @@ for f in "${CONFIG_FILES[@]}"; do
 done
 scripts/desktop-menu remove
 rm -f "$SESSION_ENV"
+remove_lock_screen
 for f in "${INSTALLED[@]}"; do rm -rf "${DATA:?}/$f"; done
 remove_old_name; [[ ! -L $OLD_STATE ]] || rm "$OLD_STATE"
 rmdir "$DATA/icons/hicolor/scalable/actions" 2>/dev/null || true

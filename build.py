@@ -434,6 +434,12 @@ def main():
     for path, text in gtk_theme.files(T, ROOT, fill).items():
         write(path, text)
     shutil.copytree(ROOT / "src/wallpaper", OUT / "wallpapers/SantauraDark", dirs_exist_ok=True)
+    # The lock screen shares its parts with the login screen. In Plasma 6 it belongs to a "shell", so it is a package with nothing else in it.
+    lock = "plasma/shells/org.santaura.lock/"
+    write(lock + "metadata.json", meta("org.santaura.lock", "Sant Aura Lock Screen", "Only the lock screen; everything else is KDE's own", KPackageStructure="Plasma/Shell", **{"X-Plasma-APIVersion": "2"}))
+    shared = [ROOT / "src/login" / f for f in ("Avatar.qml", "EntryField.qml", "Glass.qml", "IconButton.qml", "SoftShadow.qml", *(f"icons/{i}.svg" for i in ("arrow", "hide", "show", "sleep")))]
+    for f in [*shared, *sorted(p for p in (ROOT / "src/lockscreen").rglob("*") if p.is_file())]:
+        write(lock + "contents/lockscreen/" + str(f.relative_to(ROOT / "src" / f.relative_to(ROOT / "src").parts[0])), fill(f.read_text()))
     frame, S = T["window"], T["shadow"]
     shadow = lambda name: "{%d, %d, %g}" % (S[name]["blur"], S[name]["offset"], S[name]["alpha"])
     # The login screen needs an administrator to install, so it is kept apart from dist/.

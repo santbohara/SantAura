@@ -32,6 +32,7 @@ equal "icon theme" "$(kreadconfig6 --file kdeglobals --group Icons --key Theme)"
 equal "colour scheme" "$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)" SantauraDark
 equal "GTK theme" "$(gsettings get org.gnome.desktop.interface gtk-theme)" "'Santaura-Dark'"; equal "GNOME colours loaded once" "$(grep -c Santaura-Dark/libadwaita.css "$CONF/gtk-4.0/gtk.css")" 1
 equal "plasma style" "$(kreadconfig6 --file plasmarc --group Theme --key name)" Santaura-Dark
+check "lock screen is set up" test -e "$LOCK_SERVICE" -a -L "$LOCK_LINK" -a -e "$STATE/lock.env"
 ./install.sh --taskbar=left >>"$HOME/install.log" 2>&1; equal "second install" "$(santaura-taskbar status)" left
 ./install.sh >>"$HOME/install.log" 2>&1; equal "an update keeps the taskbar on the left" "$(santaura-taskbar status)" left; equal "GNOME colours still loaded once" "$(grep -c Santaura-Dark/libadwaita.css "$CONF/gtk-4.0/gtk.css")" 1
 equal "backup still holds the first state" "$(cd "$BACKUP/files" && for f in "${CONFIG_FILES[@]}"; do [[ -e $f ]] && find "$f" -type f -exec sha256sum {} +; done | sort -k2)" "$before"
@@ -39,6 +40,7 @@ sed -i 's/^start_shell$/snap >"$HOME\/after.txt"; start_shell/' uninstall.sh; de
 ./uninstall.sh >"$HOME/uninstall.log" 2>&1; equal "uninstall exit code" $? 0
 equal "settings restored exactly" "$(cat "$HOME/after.txt")" "$before"
 check "desktop menu copy removed" test ! -e "$DATA/plasma/plasmoids/org.kde.desktopcontainment"; check "login script removed" test ! -e "$SESSION_ENV"
+check "lock screen setting removed" test ! -e "$LOCK_SERVICE" -a ! -L "$LOCK_LINK" -a ! -e "$CONF/systemd"
 for f in "${INSTALLED[@]}"; do check "removed $f" test ! -e "$DATA/$f"; done
 check "plasmashell restarts" shell_up; sleep 2; equal "old panel is back" "$(order)" "$first"; shot after-uninstall 1.5
 check "GTK apps have an existing theme again" test -d "/usr/share/themes/$(gsettings get org.gnome.desktop.interface gtk-theme | tr -d "'")"
