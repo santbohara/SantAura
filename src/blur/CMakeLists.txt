@@ -14,7 +14,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets DBus)
 # Every Qt program loads the first one, so it only checks the program's name. The second does the work.
 add_library(santaurablur MODULE gate.cpp)
 target_link_libraries(santaurablur PRIVATE Qt6::Core Qt6::Gui)
-add_library(window MODULE blur.cpp)
+add_library(window MODULE blur.cpp menus.cpp follower.cpp follower.h)
 target_include_directories(window PRIVATE ${SANTAURA_TOKENS_DIR})
 target_link_libraries(window PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::DBus)
 foreach(part santaurablur window)

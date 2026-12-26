@@ -18,6 +18,6 @@ overlaydrawer {
 }
 
 /* What opens on top of a page stays solid, because nothing blurs the page behind it. */
-menu, popup, overlaydrawer.modal, drawer.modal { background-color: @color.window@; }
-dialog { background-color: @color.view@; }
-popup.combobox { background-color: @color.window@; }
+popup, overlaydrawer.modal, drawer.modal { background-color: modify-color(var(--window-background-color) set-alpha 1); }
+dialog { background-color: modify-color(var(--view-background-color) set-alpha 1); }
+popup.combobox { background-color: modify-color(var(--window-background-color) set-alpha 1); }

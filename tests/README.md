@@ -16,7 +16,7 @@ empty folder for each test:
 | `splash.sh` | Splash screen |
 | `gtk.sh`, `gtk_buttons.sh`, `gtk_firefox.sh` * | GTK apps |
 | `frame.sh`, `frame_stress.sh`, `frame_scale.sh 1.5` * | Window frame |
-| `blur.sh options`, `blur.sh apps` * | `--blur` and `--normal` |
+| `blur.sh options`, `blur.sh apps` *, `blur.sh menus` * | `--blur` and `--normal` |
 | `frame_missing.sh` | What happens when the window frame cannot be built |
 | `login.sh`, `login.sh plain`, `login_many.sh 1.5` | Login screen, with a stand-in for the login service |
 

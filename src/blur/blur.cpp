@@ -2,18 +2,14 @@
 //
 // The colours come from our own copy of the colour scheme, in which the window colours have an alpha value.
 // Without our theme, or without KWin's blur, that copy is not used and the app looks the way it always does.
-#include "tokens.h"
+#include "follower.h"
 
 #include <QApplication>
-#include <QDBusConnection>
 #include <QEvent>
-#include <QFile>
 #include <QHash>
-#include <QLibrary>
 #include <QList>
 #include <QPainter>
 #include <QPointer>
-#include <QStandardPaths>
 #include <QSurfaceFormat>
 #include <QTimer>
 #include <QWidget>
@@ -21,72 +17,29 @@
 #include <algorithm>
 #include <iterator>
 
-// Looked up by name, so that building needs no more packages than the window frame does.
-// A function that is missing leaves the app as it is.
-template<typename Function>
-static Function find(const char *library, const char *name)
-{
-    return reinterpret_cast<Function>(QLibrary::resolve(QString::fromLatin1(library), name));
-}
-constexpr const char *windowSystem = "libKF6WindowSystem.so.6";
-constexpr const char *quick = "libQt6Quick.so.6";
-constexpr const char *quickWidgets = "libQt6QuickWidgets.so.6";
-
-// The value of a key in KDE's global settings; the first file that has it wins.
-static QByteArray setting(const QByteArray &group, const QByteArray &key)
-{
-    const auto files = QStandardPaths::locateAll(QStandardPaths::GenericConfigLocation, QStringLiteral("kdeglobals"));
-    for (const QString &path : files) {
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly)) {
-            continue;
-        }
-        bool inside = false;
-        while (!file.atEnd()) {
-            const QByteArray line = file.readLine().trimmed();
-            if (line.startsWith('[')) {
-                inside = line == '[' + group + ']';
-            } else if (inside && line.startsWith(key + '=')) {
-                return line.mid(key.size() + 1);
-            }
-        }
-    }
-    return {};
-}
-
 static bool isSeeThrough(const QPalette &palette)
 {
     return palette.color(QPalette::Window).alpha() < 255;
 }
 
-class Blur : public QObject
+class Blur : public Follower
 {
     Q_OBJECT
 public:
     explicit Blur(const QString &folder)
         : m_scheme(folder + QStringLiteral("/SantauraDark.colors"))
     {
-        m_available = find<bool (*)(int)>(windowSystem, "_ZN14KWindowEffects17isEffectAvailableENS_6EffectE");
-        m_enable = find<void (*)(QWindow *, bool, const QRegion &)>(windowSystem, "_ZN14KWindowEffects16enableBlurBehindEP7QWindowbRK7QRegion");
-        if (!m_available || !m_enable || !QFile::exists(m_scheme)) {
+        if (!QFile::exists(m_scheme)) {
             return;
         }
         QSurfaceFormat format = QSurfaceFormat::defaultFormat();
         format.setAlphaBufferSize(8);
         QSurfaceFormat::setDefaultFormat(format);
-        refresh();
-        if (m_on) {
+        if (start() && m_on) {
             // Union reads this once, before the first window. Programs started from here must not get it.
-            qputenv(styleName, "santaura-dark-blur"); // a name: with a path Union reads the files again and again
+            // It has to be a name: with a path Union reads the files again and again.
+            qputenv(styleName, "santaura-dark-blur");
         }
-        // KWin's answer about blur takes a moment, so expect a yes until then.
-        QTimer::singleShot(1000, this, [this] {
-            m_canAsk = true;
-            refresh();
-        });
-        qApp->installEventFilter(this);
-        QDBusConnection::sessionBus().connect(QString(), QStringLiteral("/KGlobalSettings"), QStringLiteral("org.kde.KGlobalSettings"),
-                                              QStringLiteral("notifyChange"), this, SLOT(refresh()));
     }
 
     bool eventFilter(QObject *object, QEvent *event) override
@@ -111,28 +64,10 @@ public:
     }
 
 public Q_SLOTS:
-    // Follows the user to another theme and back, and notices when KWin's blur is turned off.
-    void refresh()
-    {
-        const bool on = setting("General", "ColorScheme") == "SantauraDark" && setting("KDE", "widgetStyle").toLower() == "union"
-            && setting("KDE", "unionStyle") == "santaura-dark" && (!m_canAsk || m_available(blurBehind));
-        if (on == m_on) {
-            return;
-        }
-        m_on = on;
-        // An app that has its own colours chosen in its menu keeps them.
-        const QString now = qApp->property(schemeProperty).toString();
-        if (now.isEmpty() || now == m_scheme) {
-            qApp->setProperty(schemeProperty, on ? m_scheme : QString());
-            applyPalette();
-        }
-    }
-
     // Runs before Qt Quick draws a frame.
     void checkItems()
     {
-        static const auto content = find<QObject *(*)(const QObject *)>(quick, "_ZNK12QQuickWindow11contentItemEv");
-        QObject *item = content ? content(sender()) : nullptr;
+        QObject *item = contentItem(sender());
         if (!item) {
             return;
         }
@@ -147,13 +82,16 @@ public Q_SLOTS:
     }
 
 private:
-    static constexpr const char *styleName = "UNION_STYLE_NAME";
     static constexpr const char *schemeProperty = "KDE_COLOR_SCHEME_PATH";
-    static constexpr int blurBehind = 7; // KWindowEffects::BlurBehind
 
-    static bool isNormalWindow(Qt::WindowType type)
+    void changed() override
     {
-        return type == Qt::Window || type == Qt::Dialog;
+        // An app that has its own colours chosen in its menu keeps them.
+        const QString now = qApp->property(schemeProperty).toString();
+        if (now.isEmpty() || now == m_scheme) {
+            qApp->setProperty(schemeProperty, m_on ? m_scheme : QString());
+            applyPalette();
+        }
     }
 
     // Qt Widgets got their colours before this helper started, so they are set here with the same values as in the file.
@@ -200,7 +138,7 @@ private:
     {
         qunsetenv(styleName);
         if (isNormalWindow(window->type())) {
-            m_enable(window, true, QRegion());
+            enable(window);
         }
         if (window->inherits("QQuickWindow")) {
             connect(window, SIGNAL(afterAnimating()), this, SLOT(checkItems()), Qt::UniqueConnection);
@@ -211,7 +149,9 @@ private:
     {
         if (widget->isWindow()) {
             if (!isNormalWindow(widget->windowType())) {
-                if (type == QEvent::Show) {
+                if (auto menu = qobject_cast<QMenu *>(widget)) {
+                    menuEvent(menu, type);
+                } else if (type == QEvent::Show) {
                     keepPopupSolid(widget);
                 }
                 return;
@@ -300,12 +240,6 @@ private:
         setClearColor(quickWidget);
     }
 
-    static QList<QObject *> childItems(const QObject *item)
-    {
-        static const auto children = find<QList<QObject *> (*)(const QObject *)>(quick, "_ZNK10QQuickItem10childItemsEv");
-        return children ? children(item) : QList<QObject *>();
-    }
-
     // Two kinds of items must not be see-through: the preview cards in System Settings, which show their blue outline
     // through it, and what opens on top of a page, which shows the page. And in a window that is
     // filled already, whatever repeats the window's colour must be empty, because twice the same see-through colour looks solid.
@@ -337,6 +271,7 @@ private:
             }
             if (kind == Popup) {
                 remember(child, m_solidItems);
+                markInside(item);
             } else if (kind == Header && filled && QByteArrayView(child->metaObject()->className()).startsWith("Separator_")) {
                 // A line that the solid background of a page's heading normally hides
                 const auto lines = childItems(child);
@@ -373,14 +308,10 @@ private:
     static constexpr const char *emptied = "_santaura_blur_emptied";
     static constexpr const char *background = "_santaura_blur_background";
     const QString m_scheme;
-    bool (*m_available)(int) = nullptr;
-    void (*m_enable)(QWindow *, bool, const QRegion &) = nullptr;
     QHash<const QMetaObject *, int> m_kinds;
     QList<QPointer<QObject>> m_solidItems;
     QList<QPointer<QObject>> m_emptyItems;
     QHash<QObject *, QPointer<QWidget>> m_quickWidgets;
-    bool m_on = false;
-    bool m_canAsk = false;
     bool m_ready = false;
 };
 

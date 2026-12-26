@@ -1,0 +1,7 @@
+/* For the blurred apps and the desktop. A menu that is a window of its own is blurred; one inside a window stays solid. */
+menu { background-color: modify-color(var(--window-background-color) set-alpha @blur.window@); }
+* applicationwindow menu { background-color: modify-color(var(--window-background-color) set-alpha 1); }
+menu#inside { background-color: modify-color(var(--window-background-color) set-alpha 1); }
+/* KDE's grey for the shortcuts is too weak when something light is behind the menu. */
+menuitem shortcuttext { color: modify-color(var(--window-text-color) set-alpha 0.65); }
+menuitem:disabled shortcuttext { color: modify-color(var(--window-text-color) set-alpha 0.3); }

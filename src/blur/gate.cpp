@@ -1,4 +1,4 @@
-// Starts the blur in KDE's system apps and does nothing in any other program.
+// Starts the blur in KDE's system apps and for the desktop's menus, and does nothing in any other program.
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QGenericPlugin>
@@ -18,9 +18,11 @@ public:
                                       QStringLiteral("systemsettings"),
                                       QStringLiteral("plasma-discover"),
                                       QStringLiteral("plasma-systemmonitor")};
-        if (apps.contains(QFileInfo(QCoreApplication::applicationFilePath()).fileName())) {
+        const QString app = QFileInfo(QCoreApplication::applicationFilePath()).fileName();
+        const char *part = apps.contains(app) ? "santaura_blur" : app == QLatin1String("plasmashell") ? "santaura_menus" : nullptr;
+        if (part) {
             using Start = QObject *(*)(const QString &);
-            if (const auto start = reinterpret_cast<Start>(QLibrary::resolve(folder + QStringLiteral("/window.so"), "santaura_blur"))) {
+            if (const auto start = reinterpret_cast<Start>(QLibrary::resolve(folder + QStringLiteral("/window.so"), part))) {
                 return start(folder);
             }
         }
